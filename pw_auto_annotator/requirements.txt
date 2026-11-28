@@ -1,0 +1,10 @@
+Pillow>=10.0
+numpy>=1.26
+opencv-python-headless>=4.8
+pytesseract>=0.3.10
+sympy>=1.12
+python-dotenv>=1.0
+
+# Apple Silicon ASR (preferred on M-series Macs): pip install mlx-whisper
+# Cross-platform ASR fallback: pip install faster-whisper
+# Optional Gemini annotation planner: python -m pip install -r requirements-ai.txt

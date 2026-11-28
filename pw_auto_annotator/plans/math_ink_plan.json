@@ -1,0 +1,455 @@
+{
+  "schema_version": "1.0",
+  "title": "Distance between two points",
+  "status": "MATHINK_FORMULA_PREVIEW_RENDERED; FULL_70S_MATHINK_VIDEO_NOT_YET_RENDERED",
+  "reference_style": {
+    "asset": "assets/reference_sample_1.mov",
+    "observations_doc": "docs/REFERENCE_HANDWRITING_AUDIT.md",
+    "ink_color": "#111111",
+    "style_source": "PW supplied human-written sample; do not assume a universal Indian handwriting style"
+  },
+  "canvas": {
+    "source_aspect_ratio": "16:9",
+    "preserve_source_aspect_ratio": true,
+    "output_policy": "render at 16:9 from the actual PDF page; never infer aspect ratio from a UI preview or stretch elements"
+  },
+  "audio": {
+    "duration_seconds": 70.805,
+    "alignment_granularity": "segment-level, manually reviewed"
+  },
+  "events": [
+    {
+      "id": "highlight_given_coordinates",
+      "type": "highlight",
+      "start": 3.5,
+      "end": 7.1,
+      "source_phrase": "points A 1, 2 and 4, 6",
+      "target": "question coordinates A(1,2), B(4,6)"
+    },
+    {
+      "id": "write_general_2d_distance_formula",
+      "type": "write_math",
+      "start": 15.45,
+      "end": 24.3,
+      "source_phrase": "under root of x2 minus x1 whole square plus y2 minus y1 whole square",
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "symbol",
+            "value": "d"
+          },
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "fence",
+                    "open": "(",
+                    "body": {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "subscript",
+                          "base": {
+                            "type": "symbol",
+                            "value": "x"
+                          },
+                          "script": {
+                            "type": "symbol",
+                            "value": "2"
+                          }
+                        },
+                        {
+                          "type": "operator",
+                          "value": "−"
+                        },
+                        {
+                          "type": "subscript",
+                          "base": {
+                            "type": "symbol",
+                            "value": "x"
+                          },
+                          "script": {
+                            "type": "symbol",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    "close": ")"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                },
+                {
+                  "type": "operator",
+                  "value": "+"
+                },
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "fence",
+                    "open": "(",
+                    "body": {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "subscript",
+                          "base": {
+                            "type": "symbol",
+                            "value": "y"
+                          },
+                          "script": {
+                            "type": "symbol",
+                            "value": "2"
+                          }
+                        },
+                        {
+                          "type": "operator",
+                          "value": "−"
+                        },
+                        {
+                          "type": "subscript",
+                          "base": {
+                            "type": "symbol",
+                            "value": "y"
+                          },
+                          "script": {
+                            "type": "symbol",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    "close": ")"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_3d_extension",
+      "type": "extend_radical",
+      "start": 24.5,
+      "end": 30.45,
+      "source_phrase": "If there is z coordinate we will also write plus z2 minus z1 whole square",
+      "layout_note": "Append the z-term inside the existing radical and extend the vinculum; do not write a prose label.",
+      "target_event_id": "write_general_2d_distance_formula",
+      "append_to_radicand": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "+"
+          },
+          {
+            "type": "superscript",
+            "base": {
+              "type": "fence",
+              "open": "(",
+              "body": {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "subscript",
+                    "base": {
+                      "type": "symbol",
+                      "value": "z"
+                    },
+                    "script": {
+                      "type": "symbol",
+                      "value": "2"
+                    }
+                  },
+                  {
+                    "type": "operator",
+                    "value": "−"
+                  },
+                  {
+                    "type": "subscript",
+                    "base": {
+                      "type": "symbol",
+                      "value": "z"
+                    },
+                    "script": {
+                      "type": "symbol",
+                      "value": "1"
+                    }
+                  }
+                ]
+              },
+              "close": ")"
+            },
+            "script": {
+              "type": "symbol",
+              "value": "2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "substitute_coordinates",
+      "type": "write_math",
+      "start": 31.0,
+      "end": 47.35,
+      "source_phrase": "x2 as 4, 4 minus 1 whole square, y2 is 6, 6 minus 2 whole square",
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "symbol",
+            "value": "d"
+          },
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "fence",
+                    "open": "(",
+                    "body": {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "symbol",
+                          "value": "4"
+                        },
+                        {
+                          "type": "operator",
+                          "value": "−"
+                        },
+                        {
+                          "type": "symbol",
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    "close": ")"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                },
+                {
+                  "type": "operator",
+                  "value": "+"
+                },
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "fence",
+                    "open": "(",
+                    "body": {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "symbol",
+                          "value": "6"
+                        },
+                        {
+                          "type": "operator",
+                          "value": "−"
+                        },
+                        {
+                          "type": "symbol",
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    "close": ")"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "layout_note": "A single equation is written over the audio window, but the pen schedule should pause between the x-term and y-term."
+    },
+    {
+      "id": "pythagorean_differences",
+      "type": "write_math",
+      "start": 47.56,
+      "end": 52.5,
+      "source_phrase": "3 square plus 4 square",
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "symbol",
+                    "value": "3"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                },
+                {
+                  "type": "operator",
+                  "value": "+"
+                },
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "symbol",
+                    "value": "4"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "sum_squares",
+      "type": "write_math",
+      "start": 52.55,
+      "end": 57.4,
+      "source_phrase": "under root of 9 plus 16",
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "symbol",
+                  "value": "9"
+                },
+                {
+                  "type": "operator",
+                  "value": "+"
+                },
+                {
+                  "type": "symbol",
+                  "value": "16"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "square_root_25",
+      "type": "write_math",
+      "start": 57.58,
+      "end": 61.2,
+      "source_phrase": "under root 25",
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "symbol",
+              "value": "25"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "final_answer",
+      "type": "write_math",
+      "start": 61.4,
+      "end": 65.85,
+      "source_phrase": "D is equal to 5 units",
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "symbol",
+            "value": "d"
+          },
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "symbol",
+            "value": "5"
+          },
+          {
+            "type": "text",
+            "value": "units"
+          }
+        ]
+      }
+    },
+    {
+      "id": "circle_correct_option_c",
+      "type": "circle",
+      "start": 66.2,
+      "end": 69.5,
+      "source_phrase": "option number C will be the answer",
+      "target": "option C"
+    }
+  ],
+  "quality_gates": [
+    "No literal sqrt or SQRT in rendered annotations",
+    "Radical hook and vinculum span the full radicand",
+    "Superscripts and subscripts use raised/lowered layout positions",
+    "Fractions use numerator, horizontal bar and denominator",
+    "No synthetic prose headings absent from the narration",
+    "Preserve original question-image aspect ratio",
+    "Ink and stroke rhythm calibrated against 1.mov",
+    "Original narration sample count is unchanged"
+  ]
+}

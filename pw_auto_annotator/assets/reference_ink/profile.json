@@ -1,0 +1,25 @@
+{
+  "source": "1.mov",
+  "width": 2208,
+  "height": 1250,
+  "analysis_width": 875,
+  "analysis_height": 440,
+  "fps": 29.625031457092525,
+  "frame_count": 2943,
+  "duration_seconds": 99.34166666666667,
+  "clean_frame_seconds": 0.0,
+  "darkness_threshold": 26,
+  "confirm_frames": 1,
+  "stride_source_frames": 1,
+  "analysis_scale": 0.5,
+  "source_roi_xyxy": [
+    200,
+    330,
+    1950,
+    1210
+  ],
+  "confirmed_ink_pixels": 12862,
+  "first_confirmed_ink_seconds": 22.312212594857854,
+  "last_confirmed_ink_seconds": 97.65390474572432,
+  "assumption": "Fixed camera and a clean reference frame; output is a style-analysis layer, not a general background-removal solution."
+}

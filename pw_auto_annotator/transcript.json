@@ -1,0 +1,18 @@
+{
+  "language": "en",
+  "duration": 70.848,
+  "source": "User-provided MLX Whisper terminal transcript",
+  "timestamp_granularity": "segment-level",
+  "note": "The pasted terminal output exposes segment start/end times, not the underlying word-level timestamps. The annotation anchors are therefore aligned to the supplied segment windows; exact word-level synchronization can be refined from the original transcript.json if supplied.",
+  "segments": [
+    {"start": 0.00, "end": 7.38, "text": "Hello students, so the question reads as find the distance between the points A 1, 2 and"},
+    {"start": 7.38, "end": 15.34, "text": "4, 6 options are 3 units, 4 units, 5 units and 6 units. We do that distance between 2"},
+    {"start": 15.34, "end": 24.50, "text": "points is given as under root of x2 minus x1 whole square plus y2 minus y1 whole square"},
+    {"start": 24.50, "end": 30.64, "text": "ok. If there is z coordinate we will also write plus z2 minus z1 whole square. So doing"},
+    {"start": 30.64, "end": 39.68, "text": "this calculation we will get x2 as 4 and we will write as 4 minus 1 whole square plus"},
+    {"start": 39.68, "end": 47.50, "text": "y2 is 6. So we will write as 6 minus 2 whole square. So D comes out to be under root of"},
+    {"start": 47.56, "end": 57.58, "text": "3 square plus 4 square which will be equal to under root of 9 plus 16 which comes out"},
+    {"start": 57.58, "end": 66.08, "text": "to be under root 25. So the answer will be D is equal to 5 units ok. So option number"},
+    {"start": 66.08, "end": 69.78, "text": "C will be the answer. Thank you."}
+  ]
+}

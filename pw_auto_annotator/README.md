@@ -1,0 +1,151 @@
+# MathInk Studio — teacher-assisted automated annotation
+
+**Current milestone: M2 backend implemented; live API planning still requires the user's OpenAI API key and a teacher-reviewed generated plan.**
+
+MathInk accepts a question/background image and the teacher's **original, unenhanced narration**. It extracts slide text and speech timestamps, proposes semantic mathematical annotations, requires teacher review, and then renders an annotated MP4.
+
+## What is complete
+
+- Reference-conditioned MathInk mathematical handwriting renderer.
+- Semantic layout for radicals, vincula, fractions, fences, superscripts and subscripts.
+- Configurable CLI renderer (`main.py`) for explicit image, audio, plan and output paths.
+- Input preflight checks for files, aspect ratio and audio duration.
+- OCR stage (`ocr_question.py`) using Tesseract.
+- ASR stage (`transcribe.py`) using MLX Whisper on Apple Silicon or faster-whisper elsewhere.
+- M2 orchestration (`prepare_lesson.py`) that creates OCR, transcript and an analysis bundle for any supplied image/audio pair.
+- M2 planner (`generate_mathink_plan.py`) that sends the slide image plus OCR/ASR bundle to the OpenAI Responses API with a recursive MathInk JSON schema.
+- Local plan validation for supported glyphs, semantic structures, event references, canvas bounds, event timing and transcript source phrases.
+- Drafts are marked `needs_teacher_review`; the model does not render student-facing video by itself.
+- Original audio is preserved. There is no audio enhancement, denoising, normalization or voice conversion in the pipeline.
+
+## Setup — core renderer
+
+```bash
+brew install ffmpeg tesseract
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+## Optional M2 AI dependencies
+
+```bash
+python -m pip install -r requirements-ai.txt
+python -m pip install mlx-whisper
+```
+
+On Apple Silicon, `transcribe.py --backend auto` selects MLX Whisper. If MLX Whisper cannot be installed/imported in the active Python environment, use a compatible Python environment or install `faster-whisper` and run with `--backend faster-whisper`.
+
+Create a local `.env` file; do not commit it:
+
+```bash
+cp .env.example .env
+```
+
+Set `OPENAI_API_KEY` in `.env`. The default planner model is `gpt-6.2-sol`; override with `OPENAI_PLANNER_MODEL` if needed. ChatGPT subscription access and API billing are separate; the planner call may incur API charges.
+
+## M0/M1 — run the supplied PW assignment example
+
+```bash
+./run_final.sh
+```
+
+Or call the configurable CLI directly:
+
+```bash
+python3 main.py \
+  --image assets/question_bg.png \
+  --audio assets/Audio.mpeg \
+  --plan plans/full_lesson_math_ink_plan.json \
+  --output output/PW_MathInk_Final_Annotated_Video.mp4
+```
+
+## M2 — analyse a new teacher lesson
+
+### 1. Upload/choose the new question image and original narration
+
+```bash
+python prepare_lesson.py \
+  --image /absolute/path/to/question.png \
+  --audio /absolute/path/to/teacher.mp3 \
+  --workdir work/my_lesson \
+  --backend auto
+```
+
+This writes:
+
+- `work/my_lesson/ocr.json`
+- `work/my_lesson/transcript.json`
+- `work/my_lesson/analysis_bundle.json`
+
+Review OCR and transcript before planning. Correct transcription mistakes in `transcript.json` if needed; the teacher's audio file itself is never modified.
+
+### 2. Generate a draft MathInk plan
+
+```bash
+python generate_mathink_plan.py \
+  --bundle work/my_lesson/analysis_bundle.json \
+  --output work/my_lesson/draft_mathink_plan.json
+```
+
+The planner uses the actual slide image plus OCR/ASR text and timestamps. It returns semantic MathInk nodes rather than `sqrt(...)` strings or plain text animation.
+
+### 3. Teacher review — mandatory
+
+Open `draft_mathink_plan.json` and inspect every event:
+
+- Does the mathematical step match what the teacher actually said?
+- Is the source phrase present in the transcript?
+- Are start/end times appropriate?
+- Is the equation represented with real semantic radicals/fractions/powers?
+- Are x/baseline/size coordinates appropriate for the blank writing region?
+- Are path gestures (underline/circle/arrow) drawn in the right place?
+
+Unsupported glyphs, out-of-bounds geometry, non-verbatim source phrases, invalid event references and invalid timelines are rejected by local checks. A structurally valid plan can still contain mathematical mistakes; teacher approval remains necessary.
+
+### 4. Validate before rendering
+
+```bash
+python3 main.py \
+  --image /absolute/path/to/question.png \
+  --audio /absolute/path/to/teacher.mp3 \
+  --plan work/my_lesson/draft_mathink_plan.json \
+  --output output/my_lesson.mp4 \
+  --check-only
+```
+
+After the teacher review and a successful preflight, render:
+
+```bash
+python3 main.py \
+  --image /absolute/path/to/question.png \
+  --audio /absolute/path/to/teacher.mp3 \
+  --plan work/my_lesson/draft_mathink_plan.json \
+  --output output/my_lesson.mp4
+```
+
+## Architecture
+
+1. **Input:** background image + original narration.
+2. **Perception:** Tesseract OCR + Whisper ASR and timestamps.
+3. **Reasoning/planning:** multimodal LLM proposes semantic MathInk events in strict JSON.
+4. **Validation:** local checks enforce supported renderer features, glyphs, event references, phrase evidence, timing and geometry.
+5. **Teacher review:** approve/correct/remove events before final rendering.
+6. **Rendering/export:** MathInk vector ink + original supplied audio + H.264 MP4.
+
+## Current limitations
+
+- The M2 planner has not yet been run against the user's API key in this environment. Unit tests validate planner normalization and rejection rules, not live model quality.
+- MathInk currently supports a limited glyph set and a limited set of semantic math nodes. The planner must stay within those capabilities.
+- Path events support drawn strokes (e.g. underline, circle, arrow); filled highlighter regions, complex free-form diagrams and multi-subject drawing are not yet implemented.
+- Teacher review is currently a manual JSON review workflow. The Gradio review interface is M3, after M2 is evaluated on unseen lessons.
+- A schema-valid plan is not proof of mathematical correctness. Human approval is required before sharing with students.
+
+See `docs/M1_IMPLEMENTATION.md`, `docs/M2_AUTOMATIC_PLANNER.md`, `docs/M2_TEST_REPORT.md`, `docs/ENGINEERING_DECISIONS.md` and `docs/RUN_GUIDE.md`.
+
+
+### Staged radical notation
+For an initial radical hook without a radicand, use `sqrt_open` (for example `d=sqrt_open`) and a later `append_radical` event. For backward compatibility the parser also recognizes `sqrt{ }` as an open radical. A truly empty `sqrt{}` is rejected. OCR gestures such as `circle` use `target_text` and may leave `expression` empty.
+
+To compile a previously saved Gemini JSON response without spending another API request, use `compile_mathink_draft.py` with the same `analysis_bundle.json` and the saved `*.raw_response.json` file.

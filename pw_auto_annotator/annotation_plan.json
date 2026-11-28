@@ -1,0 +1,197 @@
+{
+  "title": "Distance between two points \u2014 pen-stroke annotation",
+  "status": "SEGMENT_ALIGNED_PEN_STROKE_REVIEW",
+  "canvas": {
+    "width": 1280,
+    "height": 720
+  },
+  "audio_duration_seconds": 70.805,
+  "alignment": {
+    "source": "MLX Whisper transcript generated on the user's Apple Silicon Mac",
+    "granularity": "segment-level with manually reviewed intra-segment subdivisions",
+    "limitation": "The supplied terminal transcript exposed segment windows rather than word timestamps. Long explanation segments are split into smaller drawing actions by listening to the narration and estimating phrase boundaries."
+  },
+  "events": [
+    {
+      "id": "highlight_given_coordinates",
+      "type": "highlight",
+      "start": 3.5,
+      "end": 7.1,
+      "bbox": [
+        0.478,
+        0.083,
+        0.225,
+        0.078
+      ],
+      "color": "#FFE36E",
+      "opacity": 0.36,
+      "source_phrase": "points A 1, 2",
+      "label": "Emphasize the two given points in the question"
+    },
+    {
+      "id": "formula_heading",
+      "type": "write",
+      "start": 12.0,
+      "end": 15.1,
+      "x": 0.285,
+      "y": 0.225,
+      "text": "Distance formula (2D):",
+      "font_size": 36,
+      "stroke_width": 3.0,
+      "color": "#365A86",
+      "source_phrase": "we do that distance between 2",
+      "label": "Handwrite the formula heading"
+    },
+    {
+      "id": "general_distance_formula",
+      "type": "write",
+      "start": 15.45,
+      "end": 24.3,
+      "x": 0.285,
+      "y": 0.305,
+      "text": "d = sqrt[(x2 - x1)^2 + (y2 - y1)^2]",
+      "font_size": 35,
+      "stroke_width": 3.1,
+      "color": "#172554",
+      "source_phrase": "x2 minus x1 whole square plus y2 minus y1 whole square",
+      "label": "Write the 2D distance formula as the teacher says it"
+    },
+    {
+      "id": "three_dimensional_extension",
+      "type": "write",
+      "start": 25.0,
+      "end": 30.45,
+      "x": 0.315,
+      "y": 0.405,
+      "text": "3D extension: + (z2 - z1)^2",
+      "font_size": 32,
+      "stroke_width": 2.8,
+      "color": "#64748B",
+      "source_phrase": "z coordinate we will also write plus z2 minus z1 whole square",
+      "label": "Write the optional 3D extension as a muted side note"
+    },
+    {
+      "id": "substitute_x_coordinates",
+      "type": "write",
+      "start": 31.0,
+      "end": 39.55,
+      "x": 0.315,
+      "y": 0.515,
+      "text": "= sqrt[(4 - 1)^2 +",
+      "font_size": 36,
+      "stroke_width": 3.1,
+      "color": "#172554",
+      "source_phrase": "this calculation we will get x2 as 4 and we will write as 4 minus 1 whole square plus",
+      "label": "Write the x-coordinate substitution, ending after the plus sign"
+    },
+    {
+      "id": "substitute_y_coordinates",
+      "type": "write",
+      "start": 39.72,
+      "end": 47.35,
+      "x": 0.375,
+      "y": 0.575,
+      "text": "y2 = 6, (6 - 2)^2]",
+      "font_size": 36,
+      "stroke_width": 3.1,
+      "color": "#172554",
+      "source_phrase": "plus y2 is 6 so we will write as 6 minus 2 whole square",
+      "label": "Write y2 = 6, then continue with the second substituted term"
+    },
+    {
+      "id": "evaluate_squares",
+      "type": "write",
+      "start": 47.65,
+      "end": 52.5,
+      "x": 0.315,
+      "y": 0.655,
+      "text": "= sqrt[3^2 + 4^2]",
+      "font_size": 34,
+      "stroke_width": 3.0,
+      "color": "#172554",
+      "source_phrase": "3 square plus 4 square",
+      "label": "Write the squared coordinate differences"
+    },
+    {
+      "id": "sum_squares",
+      "type": "write",
+      "start": 52.55,
+      "end": 57.4,
+      "x": 0.315,
+      "y": 0.715,
+      "text": "= sqrt[9 + 16]",
+      "font_size": 34,
+      "stroke_width": 3.0,
+      "color": "#172554",
+      "source_phrase": "under root of 9 plus 16",
+      "label": "Evaluate the squares and add them"
+    },
+    {
+      "id": "reduce_root",
+      "type": "write",
+      "start": 57.8,
+      "end": 61.35,
+      "x": 0.315,
+      "y": 0.775,
+      "text": "= sqrt[25]",
+      "font_size": 34,
+      "stroke_width": 3.0,
+      "color": "#172554",
+      "source_phrase": "under root 25",
+      "label": "Write the square root of 25"
+    },
+    {
+      "id": "final_distance",
+      "type": "write",
+      "start": 61.4,
+      "end": 64.5,
+      "x": 0.575,
+      "y": 0.775,
+      "text": "d = 5 units",
+      "font_size": 38,
+      "stroke_width": 3.3,
+      "color": "#172554",
+      "source_phrase": "D is equal to 5 units",
+      "label": "Handwrite the final distance"
+    },
+    {
+      "id": "box_final_distance",
+      "type": "box",
+      "start": 64.6,
+      "end": 65.85,
+      "bbox": [
+        0.565,
+        0.758,
+        0.235,
+        0.075
+      ],
+      "color": "#B42318",
+      "width": 4,
+      "source_phrase": "D is equal to 5 units",
+      "label": "Box the final result"
+    },
+    {
+      "id": "circle_correct_option_c",
+      "type": "circle",
+      "start": 66.2,
+      "end": 69.5,
+      "bbox": [
+        0.018,
+        0.345,
+        0.145,
+        0.075
+      ],
+      "color": "#B42318",
+      "width": 5,
+      "source_phrase": "C will be the answer",
+      "label": "Circle option C after it is spoken"
+    }
+  ],
+  "review_notes": [
+    "Text is now drawn from vector centerline paths in pen stroke order, with a moving pen tip and short pen-lift pauses; it is not a left-to-right reveal of filled font glyphs.",
+    "The long 31.0-47.35 second substitution event was split into separate x- and y-coordinate writing actions to track the narration and avoid a single line appearing to crawl across the screen.",
+    "The evaluation is split into the spoken 3^2+4^2 and 9+16 stages.",
+    "Audio and video are rendered in separate FFmpeg passes and muxed only after the CFR video is complete.",
+    "The mathematical result remains sqrt((4-1)^2 + (6-2)^2) = 5, option C."
+  ]
+}

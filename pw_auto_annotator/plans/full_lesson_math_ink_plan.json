@@ -1,0 +1,623 @@
+{
+  "name": "PW MathInk — full distance-formula lesson",
+  "version": "1.0.0",
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "source_aspect_ratio": "16:9",
+    "preserve_source_aspect_ratio": true
+  },
+  "audio": {
+    "source": "assets/Audio.mpeg",
+    "duration_seconds": 70.805,
+    "sample_rate": 48000,
+    "channels": 2,
+    "alignment_granularity": "manually reviewed segment anchors"
+  },
+  "style": {
+    "reference_video": "assets/reference_sample_1.mov",
+    "ink": "dark graphite/black",
+    "writer_model": "reference-derived glyph bank plus disclosed synthesized fallbacks"
+  },
+  "events": [
+    {
+      "id": "underline_given_coordinates",
+      "type": "paths",
+      "start": 3.5,
+      "end": 7.1,
+      "source_phrase": "points A 1, 2 and 4, 6",
+      "paths": [
+        {
+          "points": [
+            [
+              659,
+              111
+            ],
+            [
+              674,
+              113
+            ],
+            [
+              696,
+              111
+            ],
+            [
+              715,
+              112
+            ],
+            [
+              731,
+              111
+            ]
+          ],
+          "width": 2.4
+        },
+        {
+          "points": [
+            [
+              811,
+              111
+            ],
+            [
+              831,
+              112
+            ],
+            [
+              850,
+              110
+            ],
+            [
+              872,
+              112
+            ],
+            [
+              893,
+              111
+            ]
+          ],
+          "width": 2.4
+        }
+      ],
+      "purpose": "Briefly emphasize the two given coordinate pairs without obscuring printed text."
+    },
+    {
+      "id": "write_general_2d_formula",
+      "type": "write_math",
+      "start": 15.45,
+      "end": 24.3,
+      "source_phrase": "distance between 2 points is given as under root of x2 minus x1 whole square plus y2 minus y1 whole square",
+      "x": 325,
+      "baseline": 420,
+      "size": 39,
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "symbol",
+            "value": "d"
+          },
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "fence",
+                    "open": "(",
+                    "body": {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "subscript",
+                          "base": {
+                            "type": "symbol",
+                            "value": "x"
+                          },
+                          "script": {
+                            "type": "symbol",
+                            "value": "2"
+                          }
+                        },
+                        {
+                          "type": "operator",
+                          "value": "−"
+                        },
+                        {
+                          "type": "subscript",
+                          "base": {
+                            "type": "symbol",
+                            "value": "x"
+                          },
+                          "script": {
+                            "type": "symbol",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    "close": ")"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                },
+                {
+                  "type": "operator",
+                  "value": "+"
+                },
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "fence",
+                    "open": "(",
+                    "body": {
+                      "type": "row",
+                      "children": [
+                        {
+                          "type": "subscript",
+                          "base": {
+                            "type": "symbol",
+                            "value": "y"
+                          },
+                          "script": {
+                            "type": "symbol",
+                            "value": "2"
+                          }
+                        },
+                        {
+                          "type": "operator",
+                          "value": "−"
+                        },
+                        {
+                          "type": "subscript",
+                          "base": {
+                            "type": "symbol",
+                            "value": "y"
+                          },
+                          "script": {
+                            "type": "symbol",
+                            "value": "1"
+                          }
+                        }
+                      ]
+                    },
+                    "close": ")"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "extend_formula_with_z_term",
+      "type": "append_radical_term",
+      "start": 24.5,
+      "end": 30.45,
+      "source_phrase": "If there is z coordinate we will also write plus z2 minus z1 whole square",
+      "target_event_id": "write_general_2d_formula",
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "+"
+          },
+          {
+            "type": "superscript",
+            "base": {
+              "type": "fence",
+              "open": "(",
+              "body": {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "subscript",
+                    "base": {
+                      "type": "symbol",
+                      "value": "z"
+                    },
+                    "script": {
+                      "type": "symbol",
+                      "value": "2"
+                    }
+                  },
+                  {
+                    "type": "operator",
+                    "value": "−"
+                  },
+                  {
+                    "type": "subscript",
+                    "base": {
+                      "type": "symbol",
+                      "value": "z"
+                    },
+                    "script": {
+                      "type": "symbol",
+                      "value": "1"
+                    }
+                  }
+                ]
+              },
+              "close": ")"
+            },
+            "script": {
+              "type": "symbol",
+              "value": "2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_x_coordinate_substitution",
+      "type": "write_math",
+      "start": 31.0,
+      "end": 39.55,
+      "source_phrase": "x2 as 4 and we will write as 4 minus 1 whole square",
+      "x": 325,
+      "baseline": 525,
+      "size": 39,
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "symbol",
+            "value": "d"
+          },
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "superscript",
+              "base": {
+                "type": "fence",
+                "open": "(",
+                "body": {
+                  "type": "row",
+                  "children": [
+                    {
+                      "type": "symbol",
+                      "value": "4"
+                    },
+                    {
+                      "type": "operator",
+                      "value": "−"
+                    },
+                    {
+                      "type": "symbol",
+                      "value": "1"
+                    }
+                  ]
+                },
+                "close": ")"
+              },
+              "script": {
+                "type": "symbol",
+                "value": "2"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "append_y_coordinate_substitution",
+      "type": "append_radical_term",
+      "start": 39.68,
+      "end": 47.35,
+      "source_phrase": "plus y2 is 6 so we will write as 6 minus 2 whole square",
+      "target_event_id": "write_x_coordinate_substitution",
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "+"
+          },
+          {
+            "type": "superscript",
+            "base": {
+              "type": "fence",
+              "open": "(",
+              "body": {
+                "type": "row",
+                "children": [
+                  {
+                    "type": "symbol",
+                    "value": "6"
+                  },
+                  {
+                    "type": "operator",
+                    "value": "−"
+                  },
+                  {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                ]
+              },
+              "close": ")"
+            },
+            "script": {
+              "type": "symbol",
+              "value": "2"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_3_4_squared",
+      "type": "write_math",
+      "start": 47.56,
+      "end": 52.5,
+      "source_phrase": "3 square plus 4 square",
+      "x": 325,
+      "baseline": 610,
+      "size": 38,
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "symbol",
+                    "value": "3"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                },
+                {
+                  "type": "operator",
+                  "value": "+"
+                },
+                {
+                  "type": "superscript",
+                  "base": {
+                    "type": "symbol",
+                    "value": "4"
+                  },
+                  "script": {
+                    "type": "symbol",
+                    "value": "2"
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_9_plus_16",
+      "type": "write_math",
+      "start": 52.55,
+      "end": 57.4,
+      "source_phrase": "equal to under root of 9 plus 16",
+      "x": 565,
+      "baseline": 610,
+      "size": 38,
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "row",
+              "children": [
+                {
+                  "type": "symbol",
+                  "value": "9"
+                },
+                {
+                  "type": "operator",
+                  "value": "+"
+                },
+                {
+                  "type": "symbol",
+                  "value": "16"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_root_25",
+      "type": "write_math",
+      "start": 57.58,
+      "end": 61.2,
+      "source_phrase": "under root 25",
+      "x": 790,
+      "baseline": 610,
+      "size": 38,
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "radical",
+            "radicand": {
+              "type": "symbol",
+              "value": "25"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "write_final_distance",
+      "type": "write_math",
+      "start": 61.4,
+      "end": 65.85,
+      "source_phrase": "answer will be d is equal to 5 units",
+      "x": 335,
+      "baseline": 682,
+      "size": 38,
+      "layout": {
+        "type": "row",
+        "children": [
+          {
+            "type": "symbol",
+            "value": "d"
+          },
+          {
+            "type": "operator",
+            "value": "="
+          },
+          {
+            "type": "symbol",
+            "value": "5"
+          }
+        ]
+      }
+    },
+    {
+      "id": "underline_final_distance",
+      "type": "paths",
+      "start": 65.15,
+      "end": 65.85,
+      "source_phrase": "5 units",
+      "paths": [
+        {
+          "points": [
+            [
+              334,
+              691
+            ],
+            [
+              365,
+              692
+            ],
+            [
+              405,
+              691
+            ],
+            [
+              445,
+              692
+            ],
+            [
+              480,
+              691
+            ]
+          ],
+          "width": 2.5
+        }
+      ],
+      "purpose": "A restrained finishing underline under the written result."
+    },
+    {
+      "id": "circle_option_c",
+      "type": "paths",
+      "start": 66.2,
+      "end": 69.5,
+      "source_phrase": "option number C will be the answer",
+      "paths": [
+        {
+          "points": [
+            [
+              23,
+              250
+            ],
+            [
+              35,
+              244
+            ],
+            [
+              72,
+              242
+            ],
+            [
+              118,
+              244
+            ],
+            [
+              167,
+              247
+            ],
+            [
+              195,
+              259
+            ],
+            [
+              198,
+              275
+            ],
+            [
+              184,
+              289
+            ],
+            [
+              143,
+              292
+            ],
+            [
+              92,
+              291
+            ],
+            [
+              49,
+              286
+            ],
+            [
+              27,
+              274
+            ],
+            [
+              23,
+              250
+            ]
+          ],
+          "width": 2.7
+        }
+      ],
+      "purpose": "Circle the printed C option using a single slightly irregular pen gesture."
+    }
+  ],
+  "quality_gates": [
+    "No raw SQRT/sqrt text or caret-power fallback",
+    "The 3D z term is appended inside and extends the radical vinculum",
+    "The x and y substitutions are separate spoken actions",
+    "Superscript 2 uses the teacher's captured superscript glyph where available",
+    "All earlier writing remains visible unless a deliberate erase event is introduced",
+    "The C option is circled only after the teacher names it",
+    "Original narration is muxed unchanged from time zero",
+    "All annotation actions remain within the 70.805-second narration"
+  ]
+}

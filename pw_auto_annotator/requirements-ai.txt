@@ -1,0 +1,7 @@
+# Optional M2 AI planning dependency (Gemini free tier may be used within its limits).
+google-genai>=1.0.0
+
+# Apple Silicon ASR backend (install separately if using --backend mlx):
+# python -m pip install mlx-whisper
+# Cross-platform ASR backend (install separately if using --backend faster-whisper):
+# python -m pip install faster-whisper

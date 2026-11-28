@@ -1,0 +1,422 @@
+{
+  "source": "1.mov",
+  "analysis_scale": 0.5,
+  "roi": [
+    200,
+    330,
+    1950,
+    1210
+  ],
+  "coordinate_system": "teacher_ink_grid.jpg pixels",
+  "glyphs": {
+    "d": [
+      {
+        "file": "d_1.npz",
+        "bbox": [
+          185,
+          38,
+          222,
+          94
+        ],
+        "pixels": 336,
+        "first_seen_frame": 716,
+        "last_seen_frame": 746,
+        "variants": 2
+      },
+      {
+        "file": "d_2.npz",
+        "bbox": [
+          175,
+          108,
+          220,
+          160
+        ],
+        "pixels": 334,
+        "first_seen_frame": 848,
+        "last_seen_frame": 894,
+        "variants": 2
+      }
+    ],
+    "s": [
+      {
+        "file": "s_1.npz",
+        "bbox": [
+          220,
+          42,
+          258,
+          92
+        ],
+        "pixels": 151,
+        "first_seen_frame": 740,
+        "last_seen_frame": 838,
+        "variants": 1
+      }
+    ],
+    "t": [
+      {
+        "file": "t_1.npz",
+        "bbox": [
+          468,
+          48,
+          506,
+          106
+        ],
+        "pixels": 210,
+        "first_seen_frame": 1268,
+        "last_seen_frame": 1293,
+        "variants": 6
+      },
+      {
+        "file": "t_2.npz",
+        "bbox": [
+          220,
+          108,
+          260,
+          160
+        ],
+        "pixels": 175,
+        "first_seen_frame": 878,
+        "last_seen_frame": 2744,
+        "variants": 6
+      },
+      {
+        "file": "t_3.npz",
+        "bbox": [
+          434,
+          108,
+          475,
+          164
+        ],
+        "pixels": 187,
+        "first_seen_frame": 1542,
+        "last_seen_frame": 1565,
+        "variants": 6
+      },
+      {
+        "file": "t_4.npz",
+        "bbox": [
+          575,
+          108,
+          615,
+          165
+        ],
+        "pixels": 185,
+        "first_seen_frame": 1634,
+        "last_seen_frame": 1652,
+        "variants": 6
+      },
+      {
+        "file": "t_5.npz",
+        "bbox": [
+          420,
+          195,
+          465,
+          265
+        ],
+        "pixels": 211,
+        "first_seen_frame": 1928,
+        "last_seen_frame": 2181,
+        "variants": 6
+      },
+      {
+        "file": "t_6.npz",
+        "bbox": [
+          220,
+          310,
+          270,
+          370
+        ],
+        "pixels": 234,
+        "first_seen_frame": 2209,
+        "last_seen_frame": 2229,
+        "variants": 6
+      }
+    ],
+    "v": [
+      {
+        "file": "v_1.npz",
+        "bbox": [
+          82,
+          38,
+          130,
+          102
+        ],
+        "pixels": 231,
+        "first_seen_frame": 661,
+        "last_seen_frame": 685,
+        "variants": 1
+      }
+    ],
+    "0": [
+      {
+        "file": "0_1.npz",
+        "bbox": [
+          724,
+          112,
+          773,
+          168
+        ],
+        "pixels": 223,
+        "first_seen_frame": 1736,
+        "last_seen_frame": 1763,
+        "variants": 1
+      }
+    ],
+    "1": [
+      {
+        "file": "1_1.npz",
+        "bbox": [
+          365,
+          108,
+          391,
+          160
+        ],
+        "pixels": 63,
+        "first_seen_frame": 1496,
+        "last_seen_frame": 1502,
+        "variants": 1
+      }
+    ],
+    "2": [
+      {
+        "file": "2_1.npz",
+        "bbox": [
+          435,
+          45,
+          474,
+          108
+        ],
+        "pixels": 232,
+        "first_seen_frame": 1245,
+        "last_seen_frame": 1287,
+        "variants": 2
+      },
+      {
+        "file": "2_2.npz",
+        "bbox": [
+          393,
+          108,
+          432,
+          164
+        ],
+        "pixels": 284,
+        "first_seen_frame": 1221,
+        "last_seen_frame": 1561,
+        "variants": 2
+      }
+    ],
+    "3": [
+      {
+        "file": "3_1.npz",
+        "bbox": [
+          606,
+          48,
+          644,
+          108
+        ],
+        "pixels": 251,
+        "first_seen_frame": 1365,
+        "last_seen_frame": 1662,
+        "variants": 2
+      },
+      {
+        "file": "3_2.npz",
+        "bbox": [
+          375,
+          195,
+          420,
+          265
+        ],
+        "pixels": 292,
+        "first_seen_frame": 1893,
+        "last_seen_frame": 2158,
+        "variants": 2
+      }
+    ],
+    "4": [
+      {
+        "file": "4_1.npz",
+        "bbox": [
+          510,
+          195,
+          556,
+          265
+        ],
+        "pixels": 200,
+        "first_seen_frame": 1992,
+        "last_seen_frame": 2025,
+        "variants": 1
+      }
+    ],
+    "6": [
+      {
+        "file": "6_1.npz",
+        "bbox": [
+          374,
+          45,
+          414,
+          108
+        ],
+        "pixels": 253,
+        "first_seen_frame": 1143,
+        "last_seen_frame": 1174,
+        "variants": 1
+      }
+    ],
+    "=": [
+      {
+        "file": "equals_1.npz",
+        "bbox": [
+          130,
+          48,
+          176,
+          84
+        ],
+        "pixels": 121,
+        "first_seen_frame": 692,
+        "last_seen_frame": 708,
+        "variants": 3
+      },
+      {
+        "file": "equals_2.npz",
+        "bbox": [
+          665,
+          115,
+          710,
+          158
+        ],
+        "pixels": 153,
+        "first_seen_frame": 1704,
+        "last_seen_frame": 1730,
+        "variants": 3
+      },
+      {
+        "file": "equals_3.npz",
+        "bbox": [
+          685,
+          210,
+          725,
+          250
+        ],
+        "pixels": 140,
+        "first_seen_frame": 2084,
+        "last_seen_frame": 2099,
+        "variants": 3
+      }
+    ],
+    "-": [
+      {
+        "file": "minus_1.npz",
+        "bbox": [
+          548,
+          61,
+          584,
+          88
+        ],
+        "pixels": 90,
+        "first_seen_frame": 1318,
+        "last_seen_frame": 1328,
+        "variants": 3
+      },
+      {
+        "file": "minus_2.npz",
+        "bbox": [
+          490,
+          115,
+          530,
+          145
+        ],
+        "pixels": 92,
+        "first_seen_frame": 1581,
+        "last_seen_frame": 1598,
+        "variants": 3
+      },
+      {
+        "file": "minus_3.npz",
+        "bbox": [
+          555,
+          210,
+          598,
+          240
+        ],
+        "pixels": 60,
+        "first_seen_frame": 2030,
+        "last_seen_frame": 2038,
+        "variants": 3
+      }
+    ],
+    "(": [
+      {
+        "file": "left_paren_1.npz",
+        "bbox": [
+          472,
+          188,
+          512,
+          278
+        ],
+        "pixels": 253,
+        "first_seen_frame": 1955,
+        "last_seen_frame": 1965,
+        "variants": 1
+      }
+    ],
+    ")": [
+      {
+        "file": "right_paren_1.npz",
+        "bbox": [
+          630,
+          188,
+          670,
+          278
+        ],
+        "pixels": 224,
+        "first_seen_frame": 2056,
+        "last_seen_frame": 2076,
+        "variants": 1
+      }
+    ],
+    "implies": [
+      {
+        "file": "implies_1.npz",
+        "bbox": [
+          292,
+          42,
+          358,
+          103
+        ],
+        "pixels": 274,
+        "first_seen_frame": 910,
+        "last_seen_frame": 974,
+        "variants": 2
+      },
+      {
+        "file": "implies_2.npz",
+        "bbox": [
+          230,
+          195,
+          306,
+          240
+        ],
+        "pixels": 295,
+        "first_seen_frame": 1782,
+        "last_seen_frame": 1904,
+        "variants": 2
+      }
+    ],
+    "sup2": [
+      {
+        "file": "sup2_1.npz",
+        "bbox": [
+          668,
+          20,
+          709,
+          70
+        ],
+        "pixels": 127,
+        "first_seen_frame": 1417,
+        "last_seen_frame": 1432,
+        "variants": 1
+      }
+    ]
+  }
+}

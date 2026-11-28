@@ -1,0 +1,18 @@
+{
+  "points": [
+    [
+      "1",
+      "2"
+    ],
+    [
+      "4",
+      "6"
+    ]
+  ],
+  "delta_x": "3",
+  "delta_y": "4",
+  "squared_distance": "25",
+  "distance_exact": "5",
+  "distance_numeric": 5.0,
+  "is_integer_distance": true
+}

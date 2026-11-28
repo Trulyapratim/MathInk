@@ -1,0 +1,248 @@
+{
+  "image": "question_bg.png",
+  "width": 1920,
+  "height": 1080,
+  "text": "Find the distance between the points A (1, 2) and (4, 6). (A) 3 units (B) 4 units (C) 5 units (D) 6 units",
+  "words": [
+    {
+      "text": "Find",
+      "confidence": 96.0,
+      "bbox": [
+        50,
+        111,
+        95,
+        40
+      ]
+    },
+    {
+      "text": "the",
+      "confidence": 96.0,
+      "bbox": [
+        162,
+        111,
+        75,
+        40
+      ]
+    },
+    {
+      "text": "distance",
+      "confidence": 96.0,
+      "bbox": [
+        255,
+        111,
+        194,
+        40
+      ]
+    },
+    {
+      "text": "between",
+      "confidence": 95.0,
+      "bbox": [
+        468,
+        111,
+        202,
+        40
+      ]
+    },
+    {
+      "text": "the",
+      "confidence": 96.0,
+      "bbox": [
+        687,
+        111,
+        75,
+        40
+      ]
+    },
+    {
+      "text": "points",
+      "confidence": 95.0,
+      "bbox": [
+        781,
+        111,
+        141,
+        51
+      ]
+    },
+    {
+      "text": "A",
+      "confidence": 96.0,
+      "bbox": [
+        931,
+        102,
+        22,
+        64
+      ]
+    },
+    {
+      "text": "(1,",
+      "confidence": 96.0,
+      "bbox": [
+        989,
+        106,
+        45,
+        53
+      ]
+    },
+    {
+      "text": "2)",
+      "confidence": 96.0,
+      "bbox": [
+        1053,
+        106,
+        43,
+        53
+      ]
+    },
+    {
+      "text": "and",
+      "confidence": 96.0,
+      "bbox": [
+        1113,
+        111,
+        85,
+        40
+      ]
+    },
+    {
+      "text": "(4,",
+      "confidence": 96.0,
+      "bbox": [
+        1216,
+        106,
+        52,
+        53
+      ]
+    },
+    {
+      "text": "6).",
+      "confidence": 96.0,
+      "bbox": [
+        1287,
+        106,
+        52,
+        53
+      ]
+    },
+    {
+      "text": "(A)",
+      "confidence": 95.0,
+      "bbox": [
+        48,
+        219,
+        65,
+        53
+      ]
+    },
+    {
+      "text": "3",
+      "confidence": 95.0,
+      "bbox": [
+        130,
+        224,
+        24,
+        40
+      ]
+    },
+    {
+      "text": "units",
+      "confidence": 96.0,
+      "bbox": [
+        173,
+        224,
+        110,
+        40
+      ]
+    },
+    {
+      "text": "(B)",
+      "confidence": 91.0,
+      "bbox": [
+        48,
+        299,
+        62,
+        53
+      ]
+    },
+    {
+      "text": "4",
+      "confidence": 96.0,
+      "bbox": [
+        125,
+        305,
+        28,
+        39
+      ]
+    },
+    {
+      "text": "units",
+      "confidence": 96.0,
+      "bbox": [
+        171,
+        305,
+        110,
+        40
+      ]
+    },
+    {
+      "text": "(C)",
+      "confidence": 92.0,
+      "bbox": [
+        48,
+        380,
+        64,
+        53
+      ]
+    },
+    {
+      "text": "5",
+      "confidence": 96.0,
+      "bbox": [
+        129,
+        385,
+        24,
+        40
+      ]
+    },
+    {
+      "text": "units",
+      "confidence": 96.0,
+      "bbox": [
+        173,
+        386,
+        109,
+        39
+      ]
+    },
+    {
+      "text": "(D)",
+      "confidence": 92.0,
+      "bbox": [
+        48,
+        461,
+        66,
+        53
+      ]
+    },
+    {
+      "text": "6",
+      "confidence": 96.0,
+      "bbox": [
+        130,
+        466,
+        25,
+        40
+      ]
+    },
+    {
+      "text": "units",
+      "confidence": 96.0,
+      "bbox": [
+        174,
+        466,
+        110,
+        40
+      ]
+    }
+  ]
+}

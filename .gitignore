@@ -1,0 +1,5 @@
+
+# Local environment secrets and backups
+.env
+.env.*
+!.env.example

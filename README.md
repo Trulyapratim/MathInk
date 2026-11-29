@@ -29,6 +29,16 @@ The gesture demo is the separately reviewed M3.2 integration lesson. The assignm
 - Plan validation and synchronized MP4 rendering.
 - Original teacher narration preserved.
 
+## Deployment status
+
+**There is currently no publicly hosted interactive application instance.** The Gradio application has been tested locally, and the source code and demo videos are available in this public repository.
+
+The address `http://127.0.0.1:7860` is a local-only address. It opens the application only on the computer running it; it is not a public evaluator link.
+
+MathInk performs long-running server-side work, including image OCR, speech transcription, Gemini planning, file handling, and FFmpeg video rendering. A reliable public deployment therefore needs a suitable persistent compute environment, Linux-compatible ASR dependencies, secure API-key configuration, and storage/session handling. These deployment changes were not attempted as a last-minute submission step, so no unverified public app URL is advertised.
+
+**How to review the project now:** use the two demo videos above to inspect the output, and follow the local setup below to run the interactive Gradio application on your own machine.
+
 ## Run locally
 
 Prerequisites: Python 3, FFmpeg, and Tesseract OCR.
@@ -54,7 +64,7 @@ set +a
 python app.py
 ```
 
-Open http://127.0.0.1:7860.
+Open `http://127.0.0.1:7860` on the same computer running MathInk.
 
 Fresh AI planning requires a configured Gemini API key. The review workflow can also restore a previously generated lesson session.
 
@@ -73,6 +83,6 @@ Latest local regression result: **73 tests passed**.
 - The current Gradio review workflow uses manual JSON editing.
 - Fresh Gemini planning needs a configured API key and should be evaluated on unseen lessons.
 - Quality reports can flag uncovered narration spans; these must be reviewed by the teacher.
-- Visual timeline editing and richer teacher-facing annotation controls are future improvements.
+- Visual timeline editing, richer teacher-facing annotation controls, and a hosted public app are future improvements.
 
 See the detailed README and `pw_auto_annotator/docs/` for implementation details, engineering decisions, test notes, and the roadmap.

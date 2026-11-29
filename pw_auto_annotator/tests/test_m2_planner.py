@@ -177,6 +177,7 @@ class MathInkDraftPlannerTests(unittest.TestCase):
         self.assertIn("expression", event_props)
         self.assertIn("target_text", event_props)
         self.assertEqual(len(event_props), 11)
+        self.assertIn("highlight", event_props["action"]["enum"])
 
     def test_flat_draft_compiles_math_expression_and_ocr_circle(self):
         draft = {
@@ -195,6 +196,43 @@ class MathInkDraftPlannerTests(unittest.TestCase):
         self.assertEqual(plan["events"][0]["layout"]["type"], "row")
         self.assertEqual(plan["events"][1]["type"], "paths")
         self.assertGreaterEqual(len(plan["events"][1]["paths"][0]["points"]), 20)
+
+        path = plan["events"][1]["paths"][0]
+        self.assertEqual(len(path["pressure"]), len(path["points"]))
+        self.assertGreater(max(path["pressure"]) - min(path["pressure"]), 0.1)
+        self.assertNotEqual(path["points"][0], path["points"][-1])
+
+        repeated = validate_and_normalize_draft(draft, self.bundle)
+        self.assertEqual(plan["events"][1]["paths"], repeated["events"][1]["paths"])
+
+    def test_flat_draft_compiles_ocr_targeted_highlight(self):
+        draft = {
+            "title": "Reusable highlight test",
+            "events": [{
+                "id": "highlight_target",
+                "action": "highlight",
+                "start": 10.1,
+                "end": 11.0,
+                "phrase": "Use the formula",
+                "expression": "",
+                "x": 0,
+                "baseline": 0,
+                "size": 0,
+                "target": "",
+                "target_text": "C",
+            }],
+        }
+
+        plan = validate_and_normalize_draft(draft, self.bundle)
+        event = plan["events"][0]
+
+        self.assertEqual(event["type"], "highlight")
+        self.assertEqual(event["target_text"], "C")
+        self.assertEqual(len(event["bbox"]), 4)
+        self.assertGreater(event["bbox"][2], 0)
+        self.assertGreater(event["bbox"][3], 0)
+        self.assertGreater(event["opacity"], 0)
+        self.assertLessEqual(event["opacity"], 0.65)
 
     def test_expression_parser_builds_radical_superscript_and_subscript(self):
         tree = parse_math_expression("d=sqrt{(x_2-x_1)^2+(y_2-y_1)^2}")

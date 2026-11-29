@@ -46,47 +46,248 @@ def _find_radical(node, x, baseline, size):
     return None
 
 
+
 class PathOverlay:
+    """Render animated freehand paths with optional per-point pen pressure."""
+
     def __init__(self, size, paths, ink=(20, 20, 20, 238)):
         self.size = size
-        self.paths = paths
         self.ink = ink
+        self.paths = []
         self.weights = []
-        for p in paths:
-            pts = _smooth_points(p["points"], samples=8)
-            length = sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+
+        samples = 8
+
+        for raw in paths:
+            original = [
+                (float(point[0]), float(point[1]))
+                for point in raw["points"]
+            ]
+            if len(original) < 2:
+                raise ValueError("A pen path requires at least two points")
+
+            pressure = raw.get("pressure")
+            if pressure is None:
+                pressure = [1.0] * len(original)
+            else:
+                pressure = [float(value) for value in pressure]
+
+            if len(pressure) != len(original):
+                raise ValueError("Pen pressure must match the number of path points")
+
+            smoothed = _smooth_points(original, samples=samples)
+
+            # Smooth the pressure profile over the same subdivisions as the path.
+            smooth_pressure = []
+            subdivisions = samples if len(original) >= 3 else 1
+
+            for i in range(len(original) - 1):
+                for j in range(subdivisions):
+                    u = j / subdivisions
+                    eased = u * u * (3.0 - 2.0 * u)
+                    value = pressure[i] + (pressure[i + 1] - pressure[i]) * eased
+                    smooth_pressure.append(value)
+
+            smooth_pressure.append(pressure[-1])
+
+            if len(smooth_pressure) != len(smoothed):
+                raise ValueError("Could not align smoothed path and pressure samples")
+
+            lengths = [
+                math.dist(smoothed[i], smoothed[i + 1])
+                for i in range(len(smoothed) - 1)
+            ]
+            length = sum(lengths)
+
+            prepared = {
+                "points": smoothed,
+                "pressure": smooth_pressure,
+                "lengths": lengths,
+                "length": length,
+                "width": float(raw.get("width", 2.5)),
+            }
+
+            self.paths.append(prepared)
             self.weights.append(max(1.0, length))
+
         self.total = sum(self.weights) or 1.0
 
     def render(self, progress):
         progress = min(1.0, max(0.0, float(progress)))
         out = transparent(self.size)
         draw = ImageDraw.Draw(out)
+
         target = progress * self.total
         walked = 0.0
+
         for path, weight in zip(self.paths, self.weights):
             local = min(1.0, max(0.0, (target - walked) / weight))
             walked += weight
+
             if local <= 0:
                 continue
-            points = _smooth_points(path["points"], samples=8)
-            lengths = [math.dist(points[i], points[i + 1]) for i in range(len(points) - 1)]
-            needed = sum(lengths) * local
-            partial = [points[0]]
+
+            points = path["points"]
+            pressures = path["pressure"]
+            lengths = path["lengths"]
+
+            needed = path["length"] * local
+            partial_points = [points[0]]
+            partial_pressure = [pressures[0]]
             done = 0.0
-            for i, seg_len in enumerate(lengths):
-                if done + seg_len <= needed:
-                    partial.append(points[i + 1])
-                    done += seg_len
+
+            for i, segment_length in enumerate(lengths):
+                if done + segment_length <= needed:
+                    partial_points.append(points[i + 1])
+                    partial_pressure.append(pressures[i + 1])
+                    done += segment_length
                     continue
-                frac = (needed - done) / max(seg_len, 1e-9)
+
+                fraction = max(
+                    0.0,
+                    min(1.0, (needed - done) / max(segment_length, 1e-9))
+                )
+
                 a, b = points[i], points[i + 1]
-                partial.append((a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac))
+                x = a[0] + (b[0] - a[0]) * fraction
+                y = a[1] + (b[1] - a[1]) * fraction
+
+                p = (
+                    pressures[i]
+                    + (pressures[i + 1] - pressures[i]) * fraction
+                )
+
+                partial_points.append((x, y))
+                partial_pressure.append(p)
                 break
-            if len(partial) >= 2:
-                xy = [(round(x), round(y)) for x, y in partial]
-                width = max(2, round(path.get("width", 2.5)))
-                draw.line(xy, fill=self.ink, width=width, joint="curve")
+
+            # Draw the completed portion as connected, variable-width segments.
+            for i in range(len(partial_points) - 1):
+                a = partial_points[i]
+                b = partial_points[i + 1]
+
+                pressure_value = (
+                    partial_pressure[i] + partial_pressure[i + 1]
+                ) / 2.0
+
+                stroke_width = max(
+                    1, round(path["width"] * pressure_value)
+                )
+                radius = stroke_width / 2.0
+
+                # Pillow expects ordinary Python coordinate tuples,
+                # not NumPy arrays returned by _smooth_points().
+                a_xy = (int(round(float(a[0]))), int(round(float(a[1]))))
+                b_xy = (int(round(float(b[0]))), int(round(float(b[1]))))
+
+                draw.line(
+                    [a_xy, b_xy],
+                    fill=self.ink,
+                    width=int(stroke_width),
+                    joint="curve",
+                )
+
+                # Round joins preserve continuity when pressure changes.
+                for cx, cy in (a_xy, b_xy):
+                    draw.ellipse(
+                        (cx - int(radius), cy - int(radius),
+                         cx + int(radius), cy + int(radius)),
+                        fill=self.ink,
+                    )
+
+        return out
+
+
+class HighlightOverlay:
+    """Animated translucent marker stroke around an OCR-resolved text box."""
+
+    def __init__(self, size, event):
+        self.size = size
+        self.x, self.y, self.width, self.height = map(
+            float, event["bbox"]
+        )
+
+        color = event.get("color", "#FFE36E")
+        rgb = tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+        opacity = float(event.get("opacity", 0.32))
+
+        self.fill = (*rgb, round(255 * opacity))
+
+    def render(self, progress):
+        progress = min(1.0, max(0.0, float(progress)))
+        out = transparent(self.size)
+
+        if progress <= 0 or self.width <= 0 or self.height <= 0:
+            return out
+
+        draw = ImageDraw.Draw(out)
+
+        x_start = self.x
+        x_end = self.x + self.width * progress
+
+        center_y = self.y + self.height * 0.52
+        half_height = self.height * 0.34
+
+        cap_x = min(half_height, max(0.5, (x_end - x_start) / 2.0))
+        cap_y = half_height
+
+        if x_end - x_start <= 2.0 * cap_x:
+            cx = (x_start + x_end) / 2.0
+            draw.ellipse(
+                (
+                    cx - cap_x,
+                    center_y - cap_y,
+                    cx + cap_x,
+                    center_y + cap_y,
+                ),
+                fill=self.fill,
+            )
+            return out
+
+        left_body = x_start + cap_x
+        right_body = x_end - cap_x
+
+        samples = max(12, min(96, int((right_body - left_body) / 18)))
+        upper = []
+        lower = []
+
+        for i in range(samples):
+            u = i / (samples - 1)
+            x = left_body + (right_body - left_body) * u
+
+            # Subtle edge irregularity gives the marker a hand-drawn appearance.
+            center_offset = (
+                self.height * 0.018 * math.sin(2.0 * math.pi * u + 0.4)
+            )
+            thickness = half_height * (
+                1.0 + 0.045 * math.sin(3.0 * math.pi * u + 0.7)
+            )
+
+            upper.append((x, center_y + center_offset - thickness))
+            lower.append((x, center_y + center_offset + thickness))
+
+        draw.polygon(upper + list(reversed(lower)), fill=self.fill)
+
+        draw.ellipse(
+            (
+                x_start,
+                center_y - cap_y,
+                x_start + 2.0 * cap_x,
+                center_y + cap_y,
+            ),
+            fill=self.fill,
+        )
+
+        draw.ellipse(
+            (
+                x_end - 2.0 * cap_x,
+                center_y - cap_y,
+                x_end,
+                center_y + cap_y,
+            ),
+            fill=self.fill,
+        )
+
         return out
 
 
@@ -136,6 +337,10 @@ def prepare_events(plan, canvas_size):
                 "append_x": append_x, "old_bar_end": old_bar_end,
                 "new_bar_end": new_bar_end, "bar_y": bar_y
             }
+        elif typ == "highlight":
+            renderer = HighlightOverlay(canvas_size, event)
+            item["highlight_renderer"] = renderer
+            item["static"] = renderer.render(1.0)
         elif typ == "paths":
             item["path_renderer"] = PathOverlay(canvas_size, event["paths"])
             item["static"] = item["path_renderer"].render(1.0)
@@ -195,7 +400,11 @@ def render_video(args):
                     continue
                 progress = (t - start) / max(1e-9, end - start)
                 if "renderer" in item:
-                    overlay = item["renderer"].render_progress(progress, transparent((width, height)))
+                    overlay = item["renderer"].render_progress(
+                        progress, transparent((width, height))
+                    )
+                elif "highlight_renderer" in item:
+                    overlay = item["highlight_renderer"].render(progress)
                 else:
                     overlay = item["path_renderer"].render(progress)
                 frame.alpha_composite(overlay)

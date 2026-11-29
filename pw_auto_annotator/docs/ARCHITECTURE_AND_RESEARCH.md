@@ -141,3 +141,17 @@ M1 introduces `main.py` as the supported CLI boundary. It accepts four explicit 
 The renderer no longer silently assumes the bundled question image, audio file, plan or output filename; all four are passed explicitly. `run_final.sh` retains a no-argument reproducible path for the supplied PW example, and forwards explicit arguments to `main.py` when custom paths are supplied.
 
 **Scope boundary:** M1 is configurable file I/O, not arbitrary-lesson understanding. The bundled `build_full_mathink_plan.py` and 11-event plan remain specific to the supplied distance-formula lesson. A new lesson needs a matching reviewed MathInk plan. OCR/ASR-driven planning and teacher-review UI are M2/M3 work. The original teacher audio remains unchanged.
+
+## M3.2 — OCR-targeted gestures and progressive rendering (28 November 2026)
+
+The renderer now supports OCR-targeted annotation gestures. The planner identifies the action and exact visible target text; local code resolves the target against OCR regions. This keeps placement input-driven and avoids lesson-specific hardcoded coordinates.
+
+- **Highlight:** a translucent marker is revealed progressively across the target region.
+- **Circle:** a deterministic, slightly irregular freehand loop is generated around the OCR target.
+- **Underline/path:** paths support point-aligned pressure values, which affect stroke thickness.
+- **Compatibility:** plans without pressure data retain uniform stroke rendering.
+- **Validation:** gesture targets and bounding boxes are checked against the canvas; highlight opacity/color and path pressure values are range-checked.
+
+The local integration used a 9-event reviewed test plan and the original narration. The output was rendered and visually approved, but the quality report still requires teacher review. Four potentially uncovered narration spans are advisory findings, not proof of a rendering failure. The sample lesson's coordinates, timings, and target phrases are test data—not product logic.
+
+The live planner still needs evaluation on unseen lessons. The Gradio teacher-review interface is a separate unfinished milestone.

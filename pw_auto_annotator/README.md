@@ -1,6 +1,6 @@
 # MathInk Studio — teacher-assisted automated annotation
 
-**Current milestone: M2 backend implemented; live API planning still requires the user's OpenAI API key and a teacher-reviewed generated plan.**
+**Current status:** M2 lesson analysis and Gemini planner integration are implemented. M3.2 gesture rendering is implemented and locally tested. Live planner evaluation on unseen lessons and the teacher-review interface remain in progress.
 
 MathInk accepts a question/background image and the teacher's **original, unenhanced narration**. It extracts slide text and speech timestamps, proposes semantic mathematical annotations, requires teacher review, and then renders an annotated MP4.
 
@@ -13,8 +13,9 @@ MathInk accepts a question/background image and the teacher's **original, unenha
 - OCR stage (`ocr_question.py`) using Tesseract.
 - ASR stage (`transcribe.py`) using MLX Whisper on Apple Silicon or faster-whisper elsewhere.
 - M2 orchestration (`prepare_lesson.py`) that creates OCR, transcript and an analysis bundle for any supplied image/audio pair.
-- M2 planner (`generate_mathink_plan.py`) that sends the slide image plus OCR/ASR bundle to the OpenAI Responses API with a recursive MathInk JSON schema.
-- Local plan validation for supported glyphs, semantic structures, event references, canvas bounds, event timing and transcript source phrases.
+- Gemini planner (`generate_mathink_plan.py`) using Google's `google-genai` SDK. Gemini returns a flat event structure that local code compiles into semantic MathInk nodes.
+- Local validation for supported glyphs, semantic structures, event references, canvas bounds, event timing, transcript phrases, and gesture geometry.
+- OCR-targeted circles and underlines, progressive translucent highlighting, and pressure-aware freehand paths.
 - Drafts are marked `needs_teacher_review`; the model does not render student-facing video by itself.
 - Original audio is preserved. There is no audio enhancement, denoising, normalization or voice conversion in the pipeline.
 
@@ -28,7 +29,7 @@ python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-## Optional M2 AI dependencies
+## Gemini planner dependencies
 
 ```bash
 python -m pip install -r requirements-ai.txt
@@ -43,7 +44,7 @@ Create a local `.env` file; do not commit it:
 cp .env.example .env
 ```
 
-Set `OPENAI_API_KEY` in `.env`. The default planner model is `gpt-6.2-sol`; override with `OPENAI_PLANNER_MODEL` if needed. ChatGPT subscription access and API billing are separate; the planner call may incur API charges.
+Set `GEMINI_API_KEY` in `.env`. The configured default is `GEMINI_MODEL=gemini-3.8-flash`. The model can be overridden through the same environment variable. Keep `.env` private and never commit API credentials.
 
 ## M0/M1 — run the supplied PW assignment example
 
@@ -136,9 +137,9 @@ python3 main.py \
 
 ## Current limitations
 
-- The M2 planner has not yet been run against the user's API key in this environment. Unit tests validate planner normalization and rejection rules, not live model quality.
+- Live Gemini planner quality has not yet been verified on unseen lessons in this environment. Unit tests validate planner normalization and rejection rules, not live model quality.
 - MathInk currently supports a limited glyph set and a limited set of semantic math nodes. The planner must stay within those capabilities.
-- Path events support drawn strokes (e.g. underline, circle, arrow); filled highlighter regions, complex free-form diagrams and multi-subject drawing are not yet implemented.
+- Gesture rendering supports OCR-targeted circles, underlines, progressive translucent highlights, and pressure-aware strokes. Complex free-form diagrams and multi-subject drawing are not yet implemented.
 - Teacher review is currently a manual JSON review workflow. The Gradio review interface is M3, after M2 is evaluated on unseen lessons.
 - A schema-valid plan is not proof of mathematical correctness. Human approval is required before sharing with students.
 

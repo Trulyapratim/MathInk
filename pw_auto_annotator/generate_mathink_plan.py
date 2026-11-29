@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import math
 import os
 import re
 import subprocess
@@ -29,7 +30,7 @@ EVENT_SCHEMA = {
     "additionalProperties": False,
     "properties": {
         "id": {"type": "string"},
-        "action": {"type": "string", "enum": ["write", "append_radical", "underline", "circle"]},
+        "action": {"type": "string", "enum": ["write", "append_radical", "underline", "circle", "highlight"]},
         "start": {"type": "number"},
         "end": {"type": "number"},
         "phrase": {"type": "string"},
@@ -61,7 +62,7 @@ RETURN JSON with exactly this shape:
 - Root: title (string), events (array).
 - Every event has: id, action, start, end, phrase, expression, x, baseline, size, target, target_text.
 - All fields are required. Use empty strings for unused string fields and 0 for unused numeric fields.
-- action is one of: write, append_radical, underline, circle.
+- action is one of: write, append_radical, underline, circle, highlight.
 
 MATH EXPRESSION NOTATION (the application compiles this to MathInk's semantic tree):
 - Use sqrt{...} for a complete square root; never write the word SQRT as visible content.
@@ -98,7 +99,11 @@ EVENT RULES
 3. Use no more than 10 meaningful events unless the narration clearly needs more. Do not duplicate equations unnecessarily.
 4. write: set expression, x, baseline, size; set target and target_text to empty strings.
 5. append_radical: expression is ONLY the continuation to append inside a previously written complete or open radical; target is the earlier write event id; x, baseline and size are 0; target_text is empty.
-6. underline/circle: expression and target are empty; x, baseline and size are 0; target_text must match exact text visible in the OCR (for example, (C)). The application derives the gesture geometry from OCR coordinates.
+6. underline/circle/highlight: expression and target are empty; x, baseline and size are 0; target_text must match exact OCR-visible text.
+   - highlight: emphasize a meaningful printed phrase or value explicitly referenced by the teacher.
+   - circle: draw a freehand loop around an OCR-visible target.
+   - underline: draw a freehand stroke beneath an OCR-visible target.
+   - All geometry is resolved from the current uploaded slide's OCR. Never invent pixel coordinates.
 7. Use simple lowercase variables and supported glyphs only: d, s, t, v, x, y, z, u, n, i; digits 0, 1, 2, 3, 4, 5, 6, 9; =, +, -, parentheses, implication arrow, and space. The local validator rejects unsupported glyphs.
 8. Never output empty braces. Invalid examples: sqrt{}, frac{}{t}, frac{d}{}. Every complete sqrt{...} must contain a non-empty radicand; every frac{...}{...} must contain a non-empty numerator and denominator. For a deliberate unfinished radical hook, use sqrt_open only, and only when a later append_radical event fills it. Do not use empty parentheses or empty fraction components.
 9. Return only the JSON object. Do not use markdown fences or prose.
@@ -464,6 +469,51 @@ def _validate_and_normalize_semantic_draft(draft: dict[str, Any], bundle: dict[s
                         glyph(normalized_char)
                     except Exception as exc:
                         raise ValueError(f"Event {event_id} uses unsupported glyph {char!r}; revise the plan or extend the glyph bank") from exc
+        elif typ == "highlight":
+            bbox = event.get("bbox")
+            if not isinstance(bbox, list) or len(bbox) != 4:
+                raise ValueError(
+                    f"Event {event_id} highlight needs bbox [x, y, width, height]"
+                )
+
+            try:
+                bx, by, bw, bh = [float(v) for v in bbox]
+            except (TypeError, ValueError):
+                raise ValueError(f"Event {event_id} highlight bbox must contain numbers")
+
+            if not all(math.isfinite(v) for v in (bx, by, bw, bh)):
+                raise ValueError(f"Event {event_id} highlight bbox must be finite")
+
+            if (
+                bx < 0 or by < 0 or bw <= 0 or bh <= 0
+                or bx + bw > width or by + bh > height
+            ):
+                raise ValueError(
+                    f"Event {event_id} highlight bbox exceeds the slide canvas"
+                )
+
+            opacity = event.get("opacity", 0.32)
+            if (
+                isinstance(opacity, bool)
+                or not isinstance(opacity, (int, float))
+                or not math.isfinite(float(opacity))
+                or not 0.05 <= float(opacity) <= 0.65
+            ):
+                raise ValueError(
+                    f"Event {event_id} highlight opacity must be between 0.05 and 0.65"
+                )
+
+            color = event.get("color", "#FFE36E")
+            if not isinstance(color, str) or not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
+                raise ValueError(f"Event {event_id} highlight color must be #RRGGBB")
+
+            if not isinstance(event.get("target_text"), str) or not event["target_text"].strip():
+                raise ValueError(f"Event {event_id} highlight needs an OCR target_text")
+
+            event["bbox"] = [bx, by, bw, bh]
+            event["opacity"] = float(opacity)
+            event["color"] = color
+
         elif typ == "paths":
             paths = event.get("paths")
             if not isinstance(paths, list) or not paths:
@@ -479,7 +529,39 @@ def _validate_and_normalize_semantic_draft(draft: dict[str, Any], bundle: dict[s
                     if not (0 <= x < width and 0 <= y < height):
                         raise ValueError(f"Event {event_id} has out-of-canvas path point ({x},{y})")
                     coords.append([x, y])
-                converted.append({"points": coords, "width": float(path["width"])})
+                stroke_width = float(path["width"])
+                if not math.isfinite(stroke_width) or stroke_width <= 0:
+                    raise ValueError(
+                        f"Event {event_id} path {path_index} width must be positive and finite"
+                    )
+
+                normalized_path = {"points": coords, "width": stroke_width}
+
+                if "pressure" in path:
+                    raw_pressure = path["pressure"]
+                    if not isinstance(raw_pressure, list) or len(raw_pressure) != len(coords):
+                        raise ValueError(
+                            f"Event {event_id} path {path_index} pressure must match its point count"
+                        )
+
+                    try:
+                        pressure = [float(v) for v in raw_pressure]
+                    except (TypeError, ValueError):
+                        raise ValueError(
+                            f"Event {event_id} path {path_index} pressure values must be numeric"
+                        )
+
+                    if any(
+                        not math.isfinite(v) or not 0.4 <= v <= 1.5
+                        for v in pressure
+                    ):
+                        raise ValueError(
+                            f"Event {event_id} path {path_index} pressure must be between 0.4 and 1.5"
+                        )
+
+                    normalized_path["pressure"] = pressure
+
+                converted.append(normalized_path)
             event["paths"] = converted
         else:
             raise ValueError(f"Event {event_id} has unsupported type {typ!r}")
@@ -547,12 +629,44 @@ def _find_ocr_bbox(bundle: dict[str, Any], target_text: str) -> tuple[float, flo
 
 
 def _gesture_event(raw: dict[str, Any], bundle: dict[str, Any]) -> dict[str, Any]:
+    """Resolve any OCR target into reusable highlight or pen-gesture geometry."""
+    import hashlib
     import math
+
     width = int(bundle["image"]["width"])
     height = int(bundle["image"]["height"])
     x0, y0, x1, y1 = _find_ocr_bbox(bundle, raw["target_text"])
-    pad = max(5.0, (y1 - y0) * 0.16)
+
+    base = {
+        "id": raw["id"],
+        "start": raw["start"],
+        "end": raw["end"],
+        "source_phrase": raw["phrase"],
+        "target_text": raw["target_text"],
+    }
+
+    box_height = max(1.0, y1 - y0)
+
+    if raw["action"] == "highlight":
+        pad_x = max(5.0, box_height * 0.07)
+        pad_y = max(3.0, box_height * 0.055)
+
+        left = max(0.0, x0 - pad_x)
+        top = max(0.0, y0 - pad_y)
+        right = min(float(width), x1 + pad_x)
+        bottom = min(float(height), y1 + pad_y)
+
+        return {
+            **base,
+            "type": "highlight",
+            "bbox": [left, top, right - left, bottom - top],
+            "color": "#FFE36E",
+            "opacity": 0.32,
+            "purpose": f"highlight OCR target {raw['target_text']!r}",
+        }
+
     if raw["action"] == "underline":
+        pad = max(5.0, box_height * 0.16)
         y = min(height - 2.0, y1 + pad)
         points = [
             {"x": max(1.0, x0 - 2), "y": y},
@@ -561,22 +675,87 @@ def _gesture_event(raw: dict[str, Any], bundle: dict[str, Any]) -> dict[str, Any
             {"x": x0 + (x1 - x0) * 0.8, "y": y + 0.8},
             {"x": min(width - 2.0, x1 + 2), "y": y},
         ]
-    else:  # circle
+        return {
+            **base,
+            "type": "paths",
+            "paths": [{"points": points, "width": 2.6}],
+            "purpose": f"underline OCR target {raw['target_text']!r}",
+        }
+
+    if raw["action"] == "circle":
+        pad = max(5.0, box_height * 0.16)
         cx, cy = (x0 + x1) / 2.0, (y0 + y1) / 2.0
-        rx = min(max(8.0, (x1 - x0) / 2.0 + pad), width / 2.0 - 2.0)
-        ry = min(max(8.0, (y1 - y0) / 2.0 + pad), height / 2.0 - 2.0)
+        half_w, half_h = (x1 - x0) / 2.0, (y1 - y0) / 2.0
+
+        available_rx = min(cx - 2.0, width - 2.0 - cx)
+        available_ry = min(cy - 2.0, height - 2.0 - cy)
+
+        if available_rx < half_w or available_ry < half_h:
+            raise ValueError(
+                f"Circle target {raw['target_text']!r} is outside usable slide bounds"
+            )
+
+        rx = min(half_w + pad, available_rx)
+        ry = min(half_h + pad, available_ry)
+
+        # Deterministic variation: same OCR target and canvas produce the same loop.
+        seed = (
+            f"{raw['target_text'].casefold()}|"
+            f"{x0:.2f}|{y0:.2f}|{x1:.2f}|{y1:.2f}|{width}|{height}"
+        )
+        digest = hashlib.sha256(seed.encode("utf-8")).digest()
+        phase = int.from_bytes(digest[:4], "big") / 0xFFFFFFFF * 2.0 * math.pi
+
         points = []
-        for j in range(25):
-            angle = 2.0 * math.pi * j / 24.0
+        pressure = []
+        samples = 73
+        turns = 2.0 * math.pi * 0.985
+
+        for j in range(samples):
+            u = j / (samples - 1)
+            angle = phase + turns * u
+
+            wobble_x = (
+                1.0
+                + 0.026 * math.sin(3.0 * angle + phase)
+                + 0.013 * math.cos(5.0 * angle - 0.3)
+            )
+            wobble_y = (
+                1.0
+                + 0.034 * math.sin(2.0 * angle + phase + 0.6)
+                + 0.012 * math.cos(4.0 * angle)
+            )
+
+            px = cx + rx * wobble_x * math.cos(angle)
+            px += rx * 0.012 * math.sin(2.0 * angle + phase)
+
+            py = cy + ry * wobble_y * math.sin(angle)
+            py += ry * 0.012 * math.cos(3.0 * angle + phase)
+
             points.append({
-                "x": min(width - 1.0, max(1.0, cx + rx * math.cos(angle))),
-                "y": min(height - 1.0, max(1.0, cy + ry * math.sin(angle))),
+                "x": min(float(width - 1), max(0.0, px)),
+                "y": min(float(height - 1), max(0.0, py)),
             })
-    return {
-        "id": raw["id"], "type": "paths", "start": raw["start"], "end": raw["end"],
-        "source_phrase": raw["phrase"], "paths": [{"points": points, "width": 2.6}],
-        "purpose": f"{raw['action']} OCR target {raw['target_text']!r}",
-    }
+
+            force = (
+                0.84
+                + 0.14 * math.sin(2.0 * angle + phase)
+                + 0.055 * math.cos(5.0 * angle - phase)
+            )
+            pressure.append(max(0.65, min(1.10, force)))
+
+        return {
+            **base,
+            "type": "paths",
+            "paths": [{
+                "points": points,
+                "width": 2.8,
+                "pressure": pressure,
+            }],
+            "purpose": f"circle OCR target {raw['target_text']!r}",
+        }
+
+    raise ValueError(f"Unsupported gesture action: {raw['action']!r}")
 
 
 def validate_flat_draft_shape(draft: dict[str, Any]) -> None:
@@ -590,7 +769,7 @@ def validate_flat_draft_shape(draft: dict[str, Any]) -> None:
     if len(events) > 40:
         raise ValueError("Gemini draft contains too many events (maximum 40)")
     required = {"id", "action", "start", "end", "phrase", "expression", "x", "baseline", "size", "target", "target_text"}
-    allowed_actions = {"write", "append_radical", "underline", "circle"}
+    allowed_actions = {"write", "append_radical", "underline", "circle", "highlight"}
     string_fields = {"id", "action", "phrase", "expression", "target", "target_text"}
     numeric_fields = {"start", "end", "x", "baseline", "size"}
     for index, event in enumerate(events):
@@ -622,7 +801,7 @@ def validate_flat_draft_shape(draft: dict[str, Any]) -> None:
         elif event["action"] == "append_radical":
             if not event["expression"].strip() or not event["target"].strip():
                 raise ValueError(f"{label} append_radical requires expression and target event id")
-        elif event["action"] in {"underline", "circle"} and not event["target_text"].strip():
+        elif event["action"] in {"underline", "circle", "highlight"} and not event["target_text"].strip():
             raise ValueError(f"{label} {event['action']} action requires target_text")
 
 
@@ -658,7 +837,7 @@ def compile_flat_draft(draft: dict[str, Any], bundle: dict[str, Any]) -> dict[st
                 "size": None, "layout": layout, "target_event_id": raw.get("target"),
                 "paths": None, "purpose": None,
             })
-        elif action in {"underline", "circle"}:
+        elif action in {"underline", "circle", "highlight"}:
             compiled.append(_gesture_event(raw, bundle))
         else:
             raise ValueError(f"Event {base['id']} has unsupported flat action {action!r}")

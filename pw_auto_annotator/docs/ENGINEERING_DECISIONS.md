@@ -70,3 +70,36 @@
 **Privacy trade-off:** Google states that free-tier submitted content may be used to improve its products. Do not upload private student information or teacher material without permission.
 
 **Verification boundary:** Unit tests validate local schema handling and normalization. A live model request must still be run by the user with their own key, and every generated plan remains subject to teacher review.
+
+## D-010 — Resolve annotation gestures from OCR targets
+
+**Status:** Accepted
+
+**Context:** Annotation gestures must work across different teacher slides. Hardcoded pixel coordinates or model-invented geometry would make plans brittle and lesson-specific.
+
+**Decision:** The planner supplies a semantic gesture action and exact target text. Local code resolves that text to OCR geometry and constructs the gesture. Highlighting is rendered progressively; freehand paths may include point-aligned pressure values. Circle variation is deterministic so the same inputs produce reproducible geometry.
+
+**Compatibility:** Pressure is optional. Existing path plans without pressure values use uniform stroke thickness.
+
+**Validation:** Target geometry must be finite and within the canvas. Highlight opacity and color are constrained, and pressure arrays must align with path points and remain within the supported range.
+
+**Consequences:** Gesture plans are more reusable and locally testable, while OCR quality and target matching remain important sources of uncertainty. A valid plan still requires teacher review.
+
+## D-011 — Preserve the existing annotation JSON for submission
+
+**Status:** Accepted for the submission freeze
+
+**Context:** The existing recovered lesson plan contains five events: four mathematical writing events and one path gesture. Its validation and Gradio rendering have been verified. The plan contains no highlight action, so the renderer correctly produces no highlight for that particular plan. A fresh Gemini request was unavailable during the final UI test because no API key was configured.
+
+**Decision:** Keep the existing JSON structure and event content unchanged for this submission. Do not inject highlight events or redesign the schema as a last-minute change. The renderer should draw only the annotations explicitly present in a reviewed plan; it must not invent teaching content.
+
+**Verification:** The recovered plan passed structural validation and transcript alignment. The numeric evidence audit found no unavailable numeric evidence. The teaching-coverage audit still reports 10 uncovered mathematical words across three spans; teacher review remains required and the warnings are retained.
+
+**Trade-offs:** This preserves the known working JSON contract and avoids introducing unreviewed annotations during the submission freeze. It also means this reference lesson does not demonstrate the highlight renderer, even though highlight rendering is implemented and tested separately.
+
+**Future work:**
+- Teach the Gemini planner to suggest OCR-targeted highlights only when the narration and slide context justify them.
+- Let teachers add, edit, approve, or reject highlight events through visual controls rather than raw JSON alone.
+- Add a visual annotation timeline and in-context preview.
+- Evaluate planner accuracy and teaching coverage on multiple unseen lessons.
+- Consider a versioned, more teacher-friendly annotation representation after the current submission baseline is secured.

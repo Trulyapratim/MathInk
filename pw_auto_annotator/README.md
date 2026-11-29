@@ -19,6 +19,16 @@ MathInk accepts a question/background image and the teacher's **original, unenha
 - Drafts are marked `needs_teacher_review`; the model does not render student-facing video by itself.
 - Original audio is preserved. There is no audio enhancement, denoising, normalization or voice conversion in the pipeline.
 
+## Deployment status — local application, not a hosted service
+
+The Gradio application has been tested locally, but **a public interactive deployment is not currently available**.
+
+The app's default address, `http://127.0.0.1:7860`, is a loopback/local address. It is accessible only from the computer running the app and must not be submitted as a public application URL.
+
+The application runs long-lived OCR, Whisper transcription, Gemini planning, file/session management, and FFmpeg rendering tasks. Hosting it reliably requires a suitable server, Linux-compatible ASR setup, secure Gemini secret configuration, and a storage/session strategy. Those deployment changes were left out of the final submission scope rather than advertising an untested or unreliable URL.
+
+Evaluators can review the public source repository and the committed gesture/assignment demo videos. To interact with the Gradio application, follow the local setup instructions below.
+
 ## Setup — core renderer
 
 ```bash
@@ -45,6 +55,25 @@ cp .env.example .env
 ```
 
 Set `GEMINI_API_KEY` in `.env`. The configured default is `GEMINI_MODEL=gemini-3.8-flash`. The model can be overridden through the same environment variable. Keep `.env` private and never commit API credentials.
+
+## Run the Gradio application locally
+
+Install the UI dependency:
+
+```bash
+python -m pip install -r requirements-ui.txt
+```
+
+Load the local environment variables and start the app:
+
+```bash
+set -a
+source .env
+set +a
+python app.py
+```
+
+Open `http://127.0.0.1:7860` on the same computer running MathInk.
 
 ## M0/M1 — run the supplied PW assignment example
 
@@ -140,13 +169,14 @@ python3 main.py \
 - Live Gemini planner quality has not yet been verified on unseen lessons in this environment. Unit tests validate planner normalization and rejection rules, not live model quality.
 - MathInk currently supports a limited glyph set and a limited set of semantic math nodes. The planner must stay within those capabilities.
 - Gesture rendering supports OCR-targeted circles, underlines, progressive translucent highlights, and pressure-aware strokes. Complex free-form diagrams and multi-subject drawing are not yet implemented.
-- Teacher review is currently a manual JSON review workflow. The Gradio review interface is M3, after M2 is evaluated on unseen lessons.
+- Teacher review is currently a manual JSON review workflow. A visual timeline and non-JSON annotation controls are future improvements.
+- No publicly hosted interactive application is currently available; only the source and demo videos are public. The current UI runs locally.
 - A schema-valid plan is not proof of mathematical correctness. Human approval is required before sharing with students.
 
 See `docs/M1_IMPLEMENTATION.md`, `docs/M2_AUTOMATIC_PLANNER.md`, `docs/M2_TEST_REPORT.md`, `docs/ENGINEERING_DECISIONS.md` and `docs/RUN_GUIDE.md`.
 
-
 ### Staged radical notation
+
 For an initial radical hook without a radicand, use `sqrt_open` (for example `d=sqrt_open`) and a later `append_radical` event. For backward compatibility the parser also recognizes `sqrt{ }` as an open radical. A truly empty `sqrt{}` is rejected. OCR gestures such as `circle` use `target_text` and may leave `expression` empty.
 
 To compile a previously saved Gemini JSON response without spending another API request, use `compile_mathink_draft.py` with the same `analysis_bundle.json` and the saved `*.raw_response.json` file.
